@@ -789,8 +789,15 @@ static const NSTimeInterval THREE_FINGER_TAP_MAX_DURATION = 0.8;
         [self updateCursorLocation:request.location isMouse:YES];
     }
     
-    // The pointer interaction should cover the video region only
-    return [UIPointerRegion regionWithRect:CGRectMake(videoOrigin.x, videoOrigin.y, videoSize.width, videoSize.height) identifier:nil];
+    // The pointer interaction must cover the whole StreamView, not just
+    // the video region. The stream rarely fills the screen exactly (e.g.
+    // 1080p on a 4:3 iPad leaves black bars top and bottom). When the
+    // pointer moves into a black bar, it leaves the video region, so the
+    // hiddenPointerStyle stops applying and the iPadOS pointer reappears
+    // next to the remote cursor. Covering the full view keeps the system
+    // pointer hidden over the black bars too. Cursor movement itself is
+    // still confined to the video region by adjustCoordinatesForVideoArea.
+    return [UIPointerRegion regionWithRect:self.bounds identifier:nil];
 }
 
 - (UIPointerStyle *)pointerInteraction:(UIPointerInteraction *)interaction styleForRegion:(UIPointerRegion *)region  API_AVAILABLE(ios(13.4)) {
