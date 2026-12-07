@@ -705,10 +705,20 @@
 }
 
 - (BOOL)prefersPointerLocked {
-    // Pointer lock breaks the UIKit mouse APIs, which is a problem because
-    // GCMouse is horribly broken on iOS 14.0 for certain mice. Only lock
-    // the cursor if there is a GCMouse present.
-    return [GCMouse mice].count > 0;
+    // Always request pointer lock while streaming. Pointer lock hides the
+    // system pointer and reports pointer movement as relative deltas, so
+    // the cursor is never blocked by the iPad screen edge. Without it,
+    // the trackpad uses absolute positioning: the hidden iPad pointer
+    // hits the screen edge and stops, and if the remote cursor is at a
+    // different position it gets stuck and cannot move further.
+    //
+    // The old code only locked when a GCMouse was present, but the Magic
+    // Keyboard trackpad is not always reported as a GCMouse, so pointer
+    // lock never engaged for it and the edge problem remained.
+    // GCMouse relative deltas (ControllerSupport) still drive the cursor
+    // when a GCMouse is present; otherwise the UIKit pointer interaction
+    // (StreamView) hides the pointer and moves the cursor.
+    return YES;
 }
 #endif
 
