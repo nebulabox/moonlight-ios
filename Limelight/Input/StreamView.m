@@ -759,11 +759,16 @@ static const NSTimeInterval THREE_FINGER_TAP_MAX_DURATION = 0.8;
 - (UIPointerRegion *)pointerInteraction:(UIPointerInteraction *)interaction
                        regionForRequest:(UIPointerRegionRequest *)request
                           defaultRegion:(UIPointerRegion *)defaultRegion API_AVAILABLE(ios(13.4)) {
+    // NOTE: We must still return a region when a GCMouse is present, so that
+    // pointerInteraction:styleForRegion: runs and hides the system pointer
+    // (hiddenPointerStyle). Returning nil here leaves the iPadOS pointer
+    // visible alongside the remote cursor, showing two cursors at different
+    // positions. We only skip the cursor-location update in that case,
+    // because GCMouse already moves the host cursor and doing it here too
+    // would move it twice.
+    BOOL isGCMouse = NO;
     if (@available(iOS 14.0, *)) {
-        if ([GCMouse current] != nil) {
-            // We'll handle this with GCMouse. Do nothing here.
-            return nil;
-        }
+        isGCMouse = ([GCMouse current] != nil);
     }
     
     // This logic mimics what iOS does with AVLayerVideoGravityResizeAspect
@@ -779,7 +784,8 @@ static const NSTimeInterval THREE_FINGER_TAP_MAX_DURATION = 0.8;
     
     // Move the cursor on the host if no buttons are pressed.
     // Motion with buttons pressed in handled in touchesMoved:
-    if (lastMouseButtonMask == 0) {
+    // (Skipped for GCMouse, which already moves the host cursor.)
+    if (!isGCMouse && lastMouseButtonMask == 0) {
         [self updateCursorLocation:request.location isMouse:YES];
     }
     
