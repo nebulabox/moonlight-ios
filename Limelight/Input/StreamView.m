@@ -534,7 +534,7 @@ static const NSTimeInterval THREE_FINGER_TAP_MAX_DURATION = 0.8;
         UITouch* touch = [touches anyObject];
         if (touch.type == UITouchTypeIndirectPointer) {
             if (@available(iOS 14.0, *)) {
-                if ([GCMouse current] != nil) {
+                if ([GCMouse mice].count > 0) {
                     // We'll handle this with GCMouse. Do nothing here.
                     return YES;
                 }
@@ -603,7 +603,7 @@ static const NSTimeInterval THREE_FINGER_TAP_MAX_DURATION = 0.8;
         UITouch *touch = [touches anyObject];
         if (touch.type == UITouchTypeIndirectPointer) {
             if (@available(iOS 14.0, *)) {
-                if ([GCMouse current] != nil) {
+                if ([GCMouse mice].count > 0) {
                     // We'll handle this with GCMouse. Do nothing here.
                     return;
                 }
@@ -768,7 +768,7 @@ static const NSTimeInterval THREE_FINGER_TAP_MAX_DURATION = 0.8;
     // would move it twice.
     BOOL isGCMouse = NO;
     if (@available(iOS 14.0, *)) {
-        isGCMouse = ([GCMouse current] != nil);
+        isGCMouse = ([GCMouse mice].count > 0);
     }
     
     // This logic mimics what iOS does with AVLayerVideoGravityResizeAspect
