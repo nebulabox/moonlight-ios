@@ -212,3 +212,17 @@ static NSString* DB_NAME = @"Limelight_iOS.sqlite";
 }
 
 @end
+
+@implementation SceneDelegate
+
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions {
+#if !TARGET_OS_TV
+    UIApplicationShortcutItem *shortcut = connectionOptions.shortcutItem;
+    if (shortcut != nil) {
+        AppDelegate *appDelegate = (AppDelegate *)[[UIApplication sharedApplication] delegate];
+        appDelegate.pcUuidToLoad = (NSString *)[shortcut.userInfo objectForKey:@"UUID"];
+    }
+#endif
+}
+
+@end
